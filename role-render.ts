@@ -73,7 +73,7 @@ async function loadThemeFonts(): Promise<void> {
       : [join(directory, "fonts", filename)]);
     for (const path of paths) {
       if (!await Bun.file(path).exists()) continue;
-      FontLibrary.use(family, [path]);
+      FontLibrary.load(family, [path]);
       break;
     }
   }
