@@ -3,7 +3,7 @@ import messageCatalog from "./i18n/zh-CN.json";
 const $t = createTextTranslator("atlas", messageCatalog.messages);
 import { atlasPageKey } from "./locale.ts";
 import { Database } from "bun:sqlite";
-import { lstat, mkdir, readdir, realpath, rename, rm, rmdir, stat, symlink, unlink } from "node:fs/promises";
+import { lstat, mkdir, readFile, readdir, realpath, rename, rm, rmdir, stat, symlink, unlink, writeFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { candidateGallery } from "./candidate-gallery.ts";
@@ -179,10 +179,60 @@ async function publish(root: string, expected: Version, expectedPages: AtlasCand
       await prunePrepared(target, version).catch(() => console.warn($t("publish-candidate.text_09f1469a96")));
       return { status: "prepared", version, directory: path };
     }
+    await (async () => {
+      if (typeof current === "number") await writeFile(join(target, "snapshots", String(current), ".retired-at"), String(Date.now()));
+      await prunePublished(target, version);
+    })().catch(() => console.warn($t("publish-candidate.text_09f1469a96")));
     return { status: "published", version, directory: path };
   } finally {
     database.close();
   }
+}
+
+// Keep one previous generation and a full day for readers pinned to older entry roots.
+async function prunePublished(root: string, current: number): Promise<string[]> {
+  const directory = join(root, "snapshots");
+  const versions = (await readdir(directory, { withFileTypes: true })).filter(entry =>
+    entry.isDirectory() && /^[1-9][0-9]*$/u.test(entry.name) && isAtlasSnapshotVersion(Number(entry.name)) && Number(entry.name) < current)
+    .map(entry => Number(entry.name)).sort((a, b) => b - a);
+  const removed: string[] = [];
+  for (const version of versions.slice(1)) {
+    const path = join(directory, String(version));
+    const info = await lstat(path);
+    if (!info.isDirectory() || info.isSymbolicLink() || await realpath(path) !== path) continue;
+    try {
+      const data = await lstat(join(path, "data"));
+      if (!data.isDirectory() || data.isSymbolicLink() || !(await lstat(join(path, "data/map.json"))).isFile()) continue;
+    } catch (error) { if (errorCode(error) === "ENOENT") continue; throw error; }
+    const marker = join(path, ".retired-at");
+    let retired: number;
+    try {
+      const markerInfo = await lstat(marker);
+      if (!markerInfo.isFile() || markerInfo.size > 64) continue;
+      retired = Number(await readFile(marker, "utf8"));
+    }
+    catch (error) {
+      if (errorCode(error) !== "ENOENT") throw error;
+      // Existing installations have no retirement timestamp. Start a fresh grace period.
+      await writeFile(marker, String(Date.now()), { flag: "wx", mode: 0o600 });
+      continue;
+    }
+    if (!Number.isFinite(retired) || retired <= 0 || Date.now() - retired < 86_400_000) continue;
+    await rm(path, { recursive: true, force: true });
+    removed.push(path);
+  }
+  return removed;
+}
+
+export async function pruneAtlasSnapshots(root: string): Promise<string[]> {
+  let directory: string;
+  try { directory = await realpath(root); } catch (error) { if (errorCode(error) === "ENOENT") return []; throw error; }
+  const database = await lockPublication(join(directory, ".publication.sqlite"));
+  if (!database) return [];
+  try {
+    const current = await readAtlasPublicationPointer(join(directory, "current"));
+    return typeof current === "number" ? await prunePublished(directory, current) : [];
+  } finally { database.close(); }
 }
 
 async function prunePrepared(root: string, keep: number) {

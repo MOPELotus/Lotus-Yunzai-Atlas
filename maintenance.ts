@@ -8,7 +8,7 @@ import { dirname, join } from "node:path";
 import { atlasSourcePlan, atlasSourceSelections, refreshAtlasSource, type AtlasRefreshOptions,
   type AtlasSourceRefresh, type SourceSelection } from "./refresh-source.ts";
 import { AtlasSnapshotReset, discoverAtlasDataDirectory } from "./snapshot-pointer.ts";
-import { hasLegacyAtlasData, readAtlasSnapshotVersion, resetAtlasSnapshot, type AtlasPublicationOptions, type AtlasPublication } from "./publish-candidate.ts";
+import { pruneAtlasSnapshots, hasLegacyAtlasData, readAtlasSnapshotVersion, resetAtlasSnapshot, type AtlasPublicationOptions, type AtlasPublication } from "./publish-candidate.ts";
 import { initializeAtlas, initializeAtlasFromPublic } from "./initialize-atlas.ts";
 import { atlasManifestVersion, fetchAtlasManifest, type AtlasVersionChannel } from "./update-plan.ts";
 import { validateAtlasCandidate, type AtlasCandidatePage } from "./validate-candidate.ts";
@@ -69,6 +69,7 @@ interface AtlasMaintenanceContext {
 }
 
 export function createAtlasMaintenance(root: string, options: AtlasMaintenanceOptions = {}) {
+  if (!options.dataOverride) void pruneAtlasSnapshots(root).catch(error => console.warn(error));
   const { signal, request, dataOverride, manifest = fetchAtlasManifest } = options;
   const policy = parseAtlasUpdatePolicy(options.updateConfig);
   const configured = object(options.updateConfig);
@@ -93,6 +94,7 @@ export function createAtlasMaintenance(root: string, options: AtlasMaintenanceOp
   async function run(kind: "check" | "update", selections: readonly string[], trigger?: AtlasScheduleKind | "manual-update",
     onStart?: () => Promise<void>) {
     if (signal?.aborted) return $t("maintenance.text_cfe6010915");
+    if (kind === "update" && !dataOverride) await pruneAtlasSnapshots(root).catch(error => console.warn(error));
     if (!selections.length) return $t("maintenance.text_76cfbd225f");
     if (channel !== "live" && channel !== "latest") return $t("maintenance.text_36498405d4");
     if (kind === "update" && dataOverride) return $t("maintenance.text_6412aa91ff");

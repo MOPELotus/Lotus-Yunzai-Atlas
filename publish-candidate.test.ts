@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { createAtlasRuntimeCatalog, findEquipment } from "./catalog.ts";
 import { atlasApplyStagingPrefix, publishAtlasCandidate, publishPreparedAtlasCandidate, readAtlasSnapshotVersion,
-  resetAtlasSnapshot } from "./publish-candidate.ts";
+  resetAtlasSnapshot, pruneAtlasSnapshots } from "./publish-candidate.ts";
 
 const itemPath = "items/weapon.json";
 const imagePath = "gallery/gi/weapon.webp";
@@ -240,4 +240,42 @@ test("发布进程硬中断后系统释放写锁，后续发布可替换遗留�
     if (child.exitCode === null && child.signalCode === null) child.kill();
     await child.exited;
   }
+}));
+
+
+test("published snapshot cleanup retains current, previous, recent and pending generations", () => fixture(async root => {
+  for (let version = 1; version <= 5; version++) await snapshot(root, version);
+  await symlink("snapshots/4/data", join(root, "current"));
+  await writeFile(join(root, "snapshots/1/.retired-at"), String(Date.now() - 2 * 86_400_000));
+  await writeFile(join(root, "snapshots/2/.retired-at"), String(Date.now()));
+  await writeFile(join(root, "snapshots/3/.retired-at"), String(Date.now() - 2 * 86_400_000));
+  const target = join(root, "untouched"); await mkdir(target);
+  await symlink(target, join(root, "snapshots/6"));
+  expect(await pruneAtlasSnapshots(root)).toEqual([join(root, "snapshots/1")]);
+  for (const version of [2, 3, 4, 5]) expect((await stat(join(root, `snapshots/${version}/data/map.json`))).isFile()).toBe(true);
+  expect((await stat(target)).isDirectory()).toBe(true);
+}));
+
+test("older installations get a full retirement grace period; reset never prunes", () => fixture(async root => {
+  for (let version = 1; version <= 3; version++) await snapshot(root, version);
+  await symlink("snapshots/3/data", join(root, "current"));
+  expect(await pruneAtlasSnapshots(root)).toEqual([]);
+  expect(Number(await Bun.file(join(root, "snapshots/1/.retired-at")).text())).toBeGreaterThan(Date.now() - 60_000);
+  await writeFile(join(root, "snapshots/1/.retired-at"), String(Date.now() - 2 * 86_400_000));
+  await rm(join(root, "current")); await symlink(".atlas-reset", join(root, "current"));
+  expect(await pruneAtlasSnapshots(root)).toEqual([]);
+  expect((await stat(join(root, "snapshots/1"))).isDirectory()).toBe(true);
+}));
+
+test("publication records retirement time and cleans expired history after switching current", () => fixture(async root => {
+  for (let version = 1; version <= 3; version++) await snapshot(root, version);
+  expect((await publishAtlasCandidate(root, null, 1, pages(1))).status).toBe('published');
+  expect((await publishAtlasCandidate(root, 1, 2, pages(2))).status).toBe('published');
+  const marker = join(root, 'snapshots/1/.retired-at');
+  expect(Number(await Bun.file(marker).text())).toBeGreaterThan(Date.now() - 60_000);
+  await writeFile(marker, String(Date.now() - 2 * 86_400_000));
+  expect((await publishAtlasCandidate(root, 2, 3, pages(3))).status).toBe('published');
+  expect(await Bun.file(join(root, 'snapshots/1/data/map.json')).exists()).toBe(false);
+  expect(await Bun.file(join(root, 'snapshots/2/data/map.json')).exists()).toBe(true);
+  expect(await readlink(join(root, 'current'))).toBe('snapshots/3/data');
 }));
