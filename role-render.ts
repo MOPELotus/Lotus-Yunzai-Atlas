@@ -1327,7 +1327,7 @@ async function renderAtlasPages(pages: Page[], title: string[], gameId: Game | u
     return renderPng(Math.floor(width * zoom), Math.floor(height * zoom), (ctx) => {
       ctx.scale(zoom, zoom);
       paint(ctx);
-    }, mode, { allowHalfScale, renderScale: zoom });
+    }, mode, { allowHalfScale, renderScale: zoom, brandGame: gameId === 'gi' ? '原神' : gameId === 'hsr' ? '崩坏：星穹铁道' : gameId === 'zzz' ? '绝区零' : undefined });
   };
   const fits = (image: { readonly png: Uint8Array }) =>
     inlineImageByteLimit === undefined || image.png.byteLength <= inlineImageByteLimit;
