@@ -94,7 +94,6 @@ export function createAtlasMaintenance(root: string, options: AtlasMaintenanceOp
   async function run(kind: "check" | "update", selections: readonly string[], trigger?: AtlasScheduleKind | "manual-update",
     onStart?: () => Promise<void>) {
     if (signal?.aborted) return $t("maintenance.text_cfe6010915");
-    if (kind === "update" && !dataOverride) await pruneAtlasSnapshots(root).catch(error => console.warn(error));
     if (!selections.length) return $t("maintenance.text_76cfbd225f");
     if (channel !== "live" && channel !== "latest") return $t("maintenance.text_36498405d4");
     if (kind === "update" && dataOverride) return $t("maintenance.text_6412aa91ff");
@@ -103,6 +102,7 @@ export function createAtlasMaintenance(root: string, options: AtlasMaintenanceOp
     if (kind === "update") updating = true;
     const publication = kind === "update" ? publicationOptions() : undefined;
     try {
+      if (kind === "update" && !dataOverride) await pruneAtlasSnapshots(root).catch(error => console.warn(error));
       await onStart?.();
       let active = dataOverride ? undefined : await discoverAtlasDataDirectory(root).catch(() => undefined);
       let baseline = dataOverride ? await realpath(dataOverride).catch(() => undefined) : active?.root;

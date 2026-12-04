@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { Database } from "bun:sqlite";
 import { mkdir, mkdtemp, readdir, rename, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -1400,6 +1401,38 @@ test("异相仲裁由正式索引更新，并保留已有期次、窗口、骑�
       "https://static.nanoka.cc/hsr/4.7/zh/peak/8.json",
     ]);
   } finally {
+    await rm(work, { recursive: true, force: true });
+  }
+});
+
+test("图鉴快照清理等待发布锁时，第二次刷新仍立即返回忙碌且不请求来源", async () => {
+  const work = await mkdtemp(join(tmpdir(), "lotus-atlas-cleanup-gate-"));
+  const root = join(work, "atlas");
+  let gate: Database | undefined, first: Promise<unknown> | undefined, second: Promise<unknown> | undefined;
+  try {
+    await acquireAtlasSource(root, scope("3.3"), undefined, source("3.3"));
+    gate = new Database(join(root, ".publication.sqlite"));
+    gate.exec("BEGIN IMMEDIATE");
+    let manifestCalls = 0;
+    const { commands } = createAtlasMaintenance(root, {
+      updateConfig: { version_channel: "live", update_args: ["--page", "zzz=bangboo"] },
+      async manifest() { manifestCalls++; return { zzz: { live: "3.4", available: ["3.4"] } }; },
+      request: source("3.4", "icon-missing"),
+    });
+    first = commands["#更新图鉴"]("", { atlasMaintenance: true }) as Promise<unknown>;
+    let settled = false;
+    second = (commands["#更新图鉴"]("", { atlasMaintenance: true }) as Promise<unknown>).then(value => { settled = true; return value; });
+    await new Promise<void>(resolve => setImmediate(resolve));
+    expect(settled).toBe(true);
+    expect(await second).toContain("已有图鉴更新正在进行");
+    expect(manifestCalls).toBe(0);
+    gate.exec("ROLLBACK"); gate.close(); gate = undefined;
+    expect(await first).toContain("候选校验未通过");
+    expect(manifestCalls).toBe(1);
+    expect(await readAtlasSnapshotVersion(root)).toBeNull();
+  } finally {
+    if (gate) { gate.exec("ROLLBACK"); gate.close(); }
+    await Promise.allSettled([first, second].filter(Boolean));
     await rm(work, { recursive: true, force: true });
   }
 });
