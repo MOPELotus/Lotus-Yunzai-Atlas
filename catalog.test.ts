@@ -5,6 +5,22 @@ import { join } from "node:path";
 import { createModule } from "./index.ts";
 import { createAtlasCatalog, findBangboos, findCharacters, findEquipment, findMonsters, findSets, findTraditionalEntries } from "./catalog.ts";
 
+test("traveler search folds gender aliases within the atlas and preserves custom targets and exact names", () => {
+  const traveler = { game: "gi", id: "10000005", name: "旅行者", version: "7.2", rarity: "五星", path: "items/10000005.json" } as const;
+  const furina = { ...traveler, id: "10000089", name: "芙宁娜" };
+  const page = { game: "gi", kind: "character", name: "角色", version: "7.2", sampled: false, entries: [traveler, furina] } as const;
+  const catalog = { pages: [page], stale: false };
+  for (const name of ["空", "荧", "男主", "女主", "男主角", "女主角"])
+    expect(findCharacters(catalog, name, "gi")).toEqual([traveler]);
+  expect(findEquipment(catalog, "空", "gi")).toEqual([]);
+  expect(findCharacters(catalog, "空", "hsr")).toEqual([]);
+  const configured = new Map([["gi", new Map([["空", "芙宁娜"], ["旅行者别名", "荧"]])]] as const);
+  expect(findCharacters({ ...catalog, characterAliases: configured }, "空", "gi")).toEqual([furina]);
+  expect(findCharacters({ ...catalog, characterAliases: configured }, "旅行者别名", "gi")).toEqual([traveler]);
+  const exact = { ...traveler, id: "100", name: "空" };
+  expect(findCharacters({ ...catalog, pages: [{ ...page, entries: [traveler, exact] }] }, "空", "gi")).toEqual([exact]);
+});
+
 test("原神装备旧称只匹配已核对的武器与圣遗物套装，标题保留正式名称", () => {
   const weapon = { game: "gi", id: "11509", name: "雾切之回光", version: "7.2", rarity: "五星", path: "items/11509.json" } as const;
   const set = { ...weapon, id: "14001", name: "冰风迷途的勇士", path: "items/14001.json" };

@@ -269,6 +269,9 @@ function findMatches<K extends Kind>(catalog: Catalog, kinds: readonly K[], quer
     const legacyNames = sharedAliases
       ? sharedTarget ? new Set([compareKey(sharedTarget)]) : undefined
       : legacyCharacterSetAliases.get(page.game)?.get(kind)?.get(legacyKey);
+    const travelerName = sharedTarget ?? (legacyNames?.size === 1 ? [...legacyNames][0] : literal);
+    const travelerSearch = page.game === "gi" && kind === "character" &&
+      ["空", "荧", "男主", "女主", "男主角", "女主角"].includes(travelerName ?? literal);
     const pro = page.game === "hsr" && kind === "character" ? starRailProRoles.find(({ id, name }) =>
       literal === id || literal === exactName(name) || legacyNames?.has(compareKey(name))) : undefined;
     return (pro ? proEntries(page, pro) : page.entries).map((entry) => {
@@ -288,6 +291,7 @@ function findMatches<K extends Kind>(catalog: Catalog, kinds: readonly K[], quer
         (trailblazer !== undefined && (literal === "开拓者" || exactName(trailblazer) === literal)) ||
         weaponNames?.has(compareKey(entry.name)) ||
         legacyNames?.has(compareKey(entry.name)) ||
+        (travelerSearch && entry.name === "旅行者") ||
         (kind === "set" && page.game === "gi" && literal === "冰封迷途的勇士" &&
           entry.id === "14001" && entry.name === "冰风迷途的勇士");
       // In the archived alias table a Pro alias registered after its base takes precedence.
