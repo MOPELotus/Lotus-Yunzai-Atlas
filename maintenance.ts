@@ -1,3 +1,4 @@
+import { isScopedBusinessIdentity, type ScopedBusinessIdentity } from "../../lib/scoped-business-identity.ts";
 import { createTranslator as createTextTranslator } from "../../packages/i18n/index.ts";
 import messageCatalog from "./i18n/zh-CN.json";
 const $t = createTextTranslator("atlas", messageCatalog.messages);
@@ -63,6 +64,7 @@ export interface AtlasMaintenanceOptions extends Pick<AtlasRefreshOptions, "mani
 
 interface AtlasMaintenanceContext {
   readonly atlasMaintenance?: true;
+  readonly profileOwner?: ScopedBusinessIdentity;
   readonly isDelegated?: boolean;
   readonly inlineImageByteLimit?: number;
   readonly reply?: (message: string | AtlasImage) => boolean | Promise<boolean>;
@@ -79,6 +81,15 @@ export function createAtlasMaintenance(root: string, options: AtlasMaintenanceOp
   const syncGallery = configured.sync_gallery !== false;
   const includeArtwork = syncGallery || !syncAfterUpdate;
   const channel = configuredChannel === undefined ? "latest" : configuredChannel;
+  function authorized(context: AtlasMaintenanceContext) {
+    if (context.isDelegated) return false;
+    return context.profileOwner !== undefined ? isScopedBusinessIdentity(context.profileOwner) && context.profileOwner.current() &&
+      context.profileOwner.allows("host-maintenance") : context.atlasMaintenance === true;
+  }
+  function requestSignal(context: AtlasMaintenanceContext) {
+    const cap = context.profileOwner;
+    return cap && isScopedBusinessIdentity(cap) ? AbortSignal.any([cap.signal, ...(signal ? [signal] : [])]) : signal;
+  }
   const workspace = join(dirname(root), "atlas-download");
   let updating = false;
 
@@ -92,7 +103,7 @@ export function createAtlasMaintenance(root: string, options: AtlasMaintenanceOp
   }
 
   async function run(kind: "check" | "update", selections: readonly string[], trigger?: AtlasScheduleKind | "manual-update",
-    onStart?: () => Promise<void>) {
+    onStart?: () => Promise<void>, signal = options.signal) {
     if (signal?.aborted) return $t("maintenance.text_cfe6010915");
     if (!selections.length) return $t("maintenance.text_76cfbd225f");
     if (channel !== "live" && channel !== "latest") return $t("maintenance.text_36498405d4");
@@ -328,16 +339,18 @@ export function createAtlasMaintenance(root: string, options: AtlasMaintenanceOp
   }
 
   async function command(kind: "check" | "update", argument: string, context: AtlasMaintenanceContext) {
-    if (context.isDelegated || context.atlasMaintenance !== true) return $t("maintenance.text_0d36d4e059");
+    if (!authorized(context)) return $t("maintenance.text_0d36d4e059");
     if (argument) return $t("maintenance.text_92702fca10", { "value1": kind === "check" ? checkCommand : updateCommand });
     const title = kind === "check" ? $t("maintenance.text_a7a2a739e5") : $t("maintenance.text_39737080fa");
     let started = false;
     const result = await run(kind, policy.version.selections, kind === "update" ? "manual-update" : undefined,
       context.reply && (async () => {
         started = true;
+        if (!authorized(context)) throw new DOMException("maintenance-revoked", "AbortError");
         await feedback(context, kind === "check" ? $t("maintenance.text_d0c1a32df8") : syncAfterUpdate
           ? $t("maintenance.text_1ee847eab2") : $t("maintenance.text_c23c8528bc"));
-      }));
+      }), requestSignal(context));
+    if (!authorized(context)) return;
     return started ? presentResult(context, title, result) : result;
   }
 
@@ -356,7 +369,8 @@ export function createAtlasMaintenance(root: string, options: AtlasMaintenanceOp
   }
 
   async function reset(argument: string, context: AtlasMaintenanceContext) {
-    if (context.isDelegated || context.atlasMaintenance !== true) return $t("maintenance.text_187c603311");
+    const signal = requestSignal(context);
+    if (!authorized(context)) return $t("maintenance.text_187c603311");
     if (argument) return $t("maintenance.text_7f5a5a0f48", { "resetCommand": resetCommand });
     if (dataOverride) return $t("maintenance.text_cc53bd6fe9");
     if (updating) return $t("maintenance.text_55863134b4");
@@ -372,11 +386,13 @@ export function createAtlasMaintenance(root: string, options: AtlasMaintenanceOp
     } finally {
       updating = false;
     }
+    if (!authorized(context)) return;
     return presentResult(context, $t("maintenance.text_a1d9a1a253"), summary);
   }
 
   async function fullUpdate(argument: string, context: AtlasMaintenanceContext) {
-    if (context.isDelegated || context.atlasMaintenance !== true) return $t("maintenance.text_0d36d4e059");
+    const signal = requestSignal(context);
+    if (!authorized(context)) return $t("maintenance.text_0d36d4e059");
     if (argument) return $t("maintenance.text_a1fd01784c", { "fullCommand": fullCommand });
     if (dataOverride) return $t("maintenance.text_6412aa91ff");
     if (signal?.aborted) return $t("maintenance.text_cfe6010915");
@@ -386,14 +402,16 @@ export function createAtlasMaintenance(root: string, options: AtlasMaintenanceOp
     let result: string;
     try {
       if (context.reply) await feedback(context, $t("maintenance.text_379b18aabc"));
-      result = await runFullUpdate(channel);
+      if (!authorized(context)) return;
+      result = await runFullUpdate(channel, signal);
     } finally {
       updating = false;
     }
+    if (!authorized(context)) return;
     return presentResult(context, $t("maintenance.text_02f4bcddda"), result);
   }
 
-  async function runFullUpdate(channel: AtlasVersionChannel) {
+  async function runFullUpdate(channel: AtlasVersionChannel, signal = options.signal) {
     if (locale === "cht") return $t("maintenance.text_b64465cf72");
     let existing = false;
     const publication = publicationOptions();
