@@ -10,7 +10,7 @@ test("opaque Atlas maintenance requires an explicit current host-maintenance cap
   const root = await mkdtemp(join(tmpdir(), "atlas-scoped-maintenance-"));
   const principal = "a".repeat(64), owner = `qqbot_${principal}`;
   let current = true;
-  const base = { principal, realmKey: "b".repeat(64), conversationKey: "room", authRevision: "fixture-v1", storageOwnerKey: owner,
+  const base = { principal, realmKey: "b".repeat(64), conversationKey: "room", authRevision: "fixture-v1", protocolActor: "synthetic-actor", storageOwnerKey: owner,
     dataRoot: root, store: createProfileStore(join(root, "profiles")), signal: new AbortController().signal, current: () => current };
   const ordinary = issueScopedBusinessIdentity(base), operator = issueScopedBusinessIdentity({ ...base, permissions: ["host-maintenance"] });
   const commands = createAtlasMaintenance(root, { dataOverride: root }).commands;

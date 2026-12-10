@@ -1,4 +1,5 @@
-import { isScopedBusinessIdentity, type ScopedBusinessIdentity } from "../../lib/scoped-business-identity.ts";
+import type { ProtocolIncomingMessage } from "../../lib/adapters/optional-protocol.ts";
+import { isScopedBusinessIdentity, matchesScopedBusinessIdentity, type ScopedBusinessIdentity } from "../../lib/scoped-business-identity.ts";
 import { createTranslator as createTextTranslator } from "../../packages/i18n/index.ts";
 import messageCatalog from "./i18n/zh-CN.json";
 const $t = createTextTranslator("atlas", messageCatalog.messages);
@@ -65,6 +66,7 @@ export interface AtlasMaintenanceOptions extends Pick<AtlasRefreshOptions, "mani
 interface AtlasMaintenanceContext {
   readonly atlasMaintenance?: true;
   readonly profileOwner?: ScopedBusinessIdentity;
+  readonly protocolMessage?: ProtocolIncomingMessage;
   readonly isDelegated?: boolean;
   readonly inlineImageByteLimit?: number;
   readonly reply?: (message: string | AtlasImage) => boolean | Promise<boolean>;
@@ -83,7 +85,7 @@ export function createAtlasMaintenance(root: string, options: AtlasMaintenanceOp
   const channel = configuredChannel === undefined ? "latest" : configuredChannel;
   function authorized(context: AtlasMaintenanceContext) {
     if (context.isDelegated) return false;
-    return context.profileOwner !== undefined ? isScopedBusinessIdentity(context.profileOwner) && context.profileOwner.current() &&
+    return context.profileOwner !== undefined ? isScopedBusinessIdentity(context.profileOwner) && context.profileOwner.current() && (!context.protocolMessage || matchesScopedBusinessIdentity(context.profileOwner, context.protocolMessage)) &&
       context.profileOwner.allows("host-maintenance") : context.atlasMaintenance === true;
   }
   function requestSignal(context: AtlasMaintenanceContext) {
