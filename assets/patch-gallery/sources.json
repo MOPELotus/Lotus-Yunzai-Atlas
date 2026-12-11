@@ -1,0 +1,42 @@
+[
+  {
+    "file": "assets/patch-gallery/gi/UI_RelicIcon_15004_1.webp",
+    "sourcePath": "resources/patch/gallery/gi/UI_RelicIcon_15004_1.webp",
+    "sourceUrl": "https://raw.githubusercontent.com/AxiuCN/Atlas-Plugin/916e383d86401bc18a4702e12d711262bf340c61/resources/patch/gallery/gi/UI_RelicIcon_15004_1.webp",
+    "sourceCommit": "916e383d86401bc18a4702e12d711262bf340c61",
+    "sha256": "ebef12426c4b921c24a6131b1e102e02489d9fb431398b4dfc09b687ea9064d7",
+    "bytes": 17662,
+    "license": "GPL-3.0",
+    "licenseFile": "../../LICENSES/Atlas-Plugin-GPL-3.0.txt"
+  },
+  {
+    "file": "assets/patch-gallery/gi/UI_RelicIcon_15004_2.webp",
+    "sourcePath": "resources/patch/gallery/gi/UI_RelicIcon_15004_2.webp",
+    "sourceUrl": "https://raw.githubusercontent.com/AxiuCN/Atlas-Plugin/916e383d86401bc18a4702e12d711262bf340c61/resources/patch/gallery/gi/UI_RelicIcon_15004_2.webp",
+    "sourceCommit": "916e383d86401bc18a4702e12d711262bf340c61",
+    "sha256": "ad07aac713c04d3ccf90ac9471c0347f8909f17952c463efacf684d84c83968a",
+    "bytes": 16930,
+    "license": "GPL-3.0",
+    "licenseFile": "../../LICENSES/Atlas-Plugin-GPL-3.0.txt"
+  },
+  {
+    "file": "assets/patch-gallery/gi/UI_RelicIcon_15004_3.webp",
+    "sourcePath": "resources/patch/gallery/gi/UI_RelicIcon_15004_3.webp",
+    "sourceUrl": "https://raw.githubusercontent.com/AxiuCN/Atlas-Plugin/916e383d86401bc18a4702e12d711262bf340c61/resources/patch/gallery/gi/UI_RelicIcon_15004_3.webp",
+    "sourceCommit": "916e383d86401bc18a4702e12d711262bf340c61",
+    "sha256": "793ae2fd977f3b1438d75a064a1eaf1af8885ce6df9865e04634b492aba4d809",
+    "bytes": 17780,
+    "license": "GPL-3.0",
+    "licenseFile": "../../LICENSES/Atlas-Plugin-GPL-3.0.txt"
+  },
+  {
+    "file": "assets/patch-gallery/gi/UI_RelicIcon_15004_5.webp",
+    "sourcePath": "resources/patch/gallery/gi/UI_RelicIcon_15004_5.webp",
+    "sourceUrl": "https://raw.githubusercontent.com/AxiuCN/Atlas-Plugin/916e383d86401bc18a4702e12d711262bf340c61/resources/patch/gallery/gi/UI_RelicIcon_15004_5.webp",
+    "sourceCommit": "916e383d86401bc18a4702e12d711262bf340c61",
+    "sha256": "762ad86cad170267f78286d9ad10876671e7ac62d6e8df707b6d324f9625c0f7",
+    "bytes": 19262,
+    "license": "GPL-3.0",
+    "licenseFile": "../../LICENSES/Atlas-Plugin-GPL-3.0.txt"
+  }
+]

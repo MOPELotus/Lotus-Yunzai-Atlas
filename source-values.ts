@@ -1,3 +1,4 @@
+import { atlasPatchGalleryPath } from "./patch-gallery.ts";
 export function object(value: unknown): Record<string, unknown> {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     return {};
@@ -29,6 +30,15 @@ export function galleryArtwork(images: unknown, game: string) {
     const field = label(fieldPath);
     if (status === "downloaded" && placeholder === false && !fields.has(field) && field && isAtlasGalleryPath(path, game)) {
       fields.set(field, path);
+    }
+  }
+  // Legacy records can contain only placeholders, so use the record's game rather than infer it from paths.
+  for (const image of Array.isArray(images) ? images : Object.values(object(images))) {
+    const { status, placeholder, originalValue, fieldPath } = object(image);
+    const field = label(fieldPath);
+    const patch = atlasPatchGalleryPath(game, label(originalValue));
+    if (status === "placeholder" && placeholder === true && field && !fields.has(field) && patch) {
+      fields.set(field, patch);
     }
   }
   // A generic Atlas card uses the first downloaded image in source order.

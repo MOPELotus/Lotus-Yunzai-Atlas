@@ -1,3 +1,4 @@
+import { readAtlasPatchImage } from "./patch-gallery.ts";
 import { createTranslator as createTextTranslator } from "../../packages/i18n/index.ts";
 import messageCatalog from "./i18n/zh-CN.json";
 const $t = createTextTranslator("atlas", messageCatalog.messages);
@@ -574,6 +575,7 @@ async function galleryAsset(game: Game, path: string | undefined, roots: readonl
       // The next source can supply a safe copy when an illustration is missing.
     }
   }
+  return artworkAsset(await readAtlasPatchImage(game, path, maxBytes));
 }
 
 async function snapshotGalleryRoots(assetRoot?: string) {

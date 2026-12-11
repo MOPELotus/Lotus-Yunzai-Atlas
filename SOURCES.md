@@ -13,3 +13,7 @@
 各数据快照与主题素材分别遵循原来源许可，不合并为单一许可。
 
 参考 [AxiuCN/Atlas-Plugin](https://github.com/AxiuCN/Atlas-Plugin/tree/e0a5d7e4e0e5420ad3727bbb849ecf6b112c47b4)（固定 SHA：`e0a5d7e4e0e5420ad3727bbb849ecf6b112c47b4`，已核实源仓 [LICENSE](https://github.com/AxiuCN/Atlas-Plugin/blob/e0a5d7e4e0e5420ad3727bbb849ecf6b112c47b4/LICENSE) 为 GPL-3.0）中 [components/protagonist.js](https://github.com/AxiuCN/Atlas-Plugin/blob/e0a5d7e4e0e5420ad3727bbb849ecf6b112c47b4/components/protagonist.js) 与 [model/AliasLoader.js](https://github.com/AxiuCN/Atlas-Plugin/blob/e0a5d7e4e0e5420ad3727bbb849ecf6b112c47b4/model/AliasLoader.js) 的旅行者搜索折叠设计，仅在图鉴查询时将空、荧、男女主角及指向空/荧的角色别名映射至 Nanoka 旅行者记录，不修改宿主共享规范名；保留指向其他角色的显式用户别名，精确记录名优先，严格按游戏及角色类型匹配；不采用其 HTML 模板、Hesperides CI 及对外共享别名 API v2。本项目独立实现搜索映射，仅参考其设计而未复制源代码，不将 GPL-3.0 声明为整个子仓许可。
+
+## 圣遗物图标补丁
+
+采用 [AxiuCN/Atlas-Plugin `916e383d86401bc18a4702e12d711262bf340c61`](https://github.com/AxiuCN/Atlas-Plugin/commit/916e383d86401bc18a4702e12d711262bf340c61) 的冰之川与雪之砂四张部件图标（1、2、3、5），逐文件来源与内容指纹见 `assets/patch-gallery/sources.json`，保留源 GPL-3.0 原文于 `LICENSES/Atlas-Plugin-GPL-3.0.txt`；游戏图像版权仍归原权利方。本项目独立适配来源 404 后的内置补图及旧占位记录按游戏精确匹配的机制，未复制上游 JavaScript。已有下载图片优先，第 4 部件未获上游补图，继续保留缺图状态。

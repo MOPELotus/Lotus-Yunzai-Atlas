@@ -1,3 +1,4 @@
+import { readAtlasPatchImage } from "./patch-gallery.ts";
 import { constants } from "node:fs";
 import { open, realpath } from "node:fs/promises";
 import { basename, dirname, join, sep } from "node:path";
@@ -36,4 +37,5 @@ export async function readAtlasGalleryImage(root: string, game: Game, path: stri
       await handle.close();
     }
   }
+  return readAtlasPatchImage(game, path, maxBytes);
 }

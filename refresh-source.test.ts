@@ -799,9 +799,11 @@ test("原神圣遗物更新校验五件部位，已核原缺图例外不会让�
     await acquireAtlasSource(root, [{ game: "gi", pageId, version: live }], undefined, request);
     const manifest = async () => ({ gi: { live, latest: "7.2.52", available: [live, "7.2.52"] } });
     live = "7.2";
-    missingIcon = "UI_RelicIcon_15004_1";
+    missingIcon = "UI_RelicIcon_15004_4";
     expect(await refreshAtlasSource(root, { selection, manifest, request })).toMatchObject({
-      status: "invalid", issues: ["原神圣遗物 15004 缺少已下载图标 detail.parts.equip_ring.icon。"],
+      status: "invalid", issues: ["原神圣遗物 15004 缺少已下载图标 icon。",
+        "原神圣遗物 15004 缺少已下载图标 detail.icon。",
+        "原神圣遗物 15004 缺少已下载图标 detail.parts.equip_bracer.icon。"],
     });
     missingIcon = undefined;
     Reflect.deleteProperty(candidate.parts, "equip_ring");

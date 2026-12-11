@@ -1,3 +1,4 @@
+import { readAtlasPatchImage, atlasPatchSourceUrl } from "./patch-gallery.ts";
 import { createTranslator as createTextTranslator } from "../../packages/i18n/index.ts";
 import messageCatalog from "./i18n/zh-CN.json";
 const $t = createTextTranslator("atlas", messageCatalog.messages);
@@ -27,7 +28,7 @@ const bangbooIcon = new RegExp(`^${bangbooImages}/([A-Za-z0-9_-]{1,120})\\.png$`
 const driveDiscIcon = new RegExp(`^${driveDiscImages}/(Suit[A-Za-z0-9_-]{1,116}|${branchAndBladeIcon})\\.png$`, "u");
 const weaponIcon = /^Weapon_[A-Za-z0-9_-]{1,113}$/u;
 const genshinArtifactIcon = /^UI_RelicIcon_[A-Za-z0-9_]{1,100}$/u;
-// Both sets have the same confirmed original 404s in the legacy export and the formal release.
+// Original source 404s; four 15004 parts have bundled upstream patch artwork.
 const missingGenshinArtifactIcons = new Map([
   ["15004", new Set(["UI_RelicIcon_15004_1", "UI_RelicIcon_15004_2", "UI_RelicIcon_15004_3",
     "UI_RelicIcon_15004_4", "UI_RelicIcon_15004_5"])],
@@ -473,6 +474,14 @@ async function readIcon(name: string, paths: readonly string[], category: Source
     await writeFile(join(target, localPath), bytes, { flag: "wx" });
     return { remoteUrl, localPath, sha256: createHash("sha256").update(bytes).digest("hex"),
       contentType: "image/webp", bytes: bytes.length };
+  }
+  const bytes = await readAtlasPatchImage(game, localPath, maxIconBytes);
+  if (bytes) {
+    signal.throwIfAborted();
+    await mkdir(dirname(join(target, localPath)), { recursive: true });
+    await writeFile(join(target, localPath), bytes, { flag: "wx" });
+    return { remoteUrl: atlasPatchSourceUrl(game, name)!, localPath,
+      sha256: createHash("sha256").update(bytes).digest("hex"), contentType: "image/webp", bytes: bytes.length };
   }
 }
 
