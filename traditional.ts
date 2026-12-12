@@ -149,6 +149,7 @@ export type AtlasReply = AtlasNode | { readonly type: "forward"; readonly nodes:
 type Lookup = "glued" | "shortcut" | "bare" | "character" | "legacy-character";
 
 export interface AtlasDelivery {
+  readonly isMaster?: boolean;
   readonly inlineImageByteLimit?: number;
 }
 

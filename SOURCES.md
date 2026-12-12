@@ -17,3 +17,7 @@
 ## 圣遗物图标补丁
 
 采用 [AxiuCN/Atlas-Plugin `916e383d86401bc18a4702e12d711262bf340c61`](https://github.com/AxiuCN/Atlas-Plugin/commit/916e383d86401bc18a4702e12d711262bf340c61) 的冰之川与雪之砂四张部件图标（1、2、3、5），逐文件来源与内容指纹见 `assets/patch-gallery/sources.json`，保留源 GPL-3.0 原文于 `LICENSES/Atlas-Plugin-GPL-3.0.txt`；游戏图像版权仍归原权利方。本项目独立适配来源 404 后的内置补图及旧占位记录按游戏精确匹配的机制，未复制上游 JavaScript。已有下载图片优先，第 4 部件未获上游补图，继续保留缺图状态。
+
+## 图鉴状态的可见范围
+
+参考 [AxiuCN/Atlas-Plugin 的状态权限设计](https://github.com/AxiuCN/Atlas-Plugin/commit/e2bda7853aaf29d01d47abe8cf109e103592b672)（GPL-3.0），用 TypeScript 独立实现。只有宿主明确传入 `isMaster: true` 时，图片和文字回执才包含维护诊断。未复制上游 JavaScript 或 HTML。已核对至 `eb7cc564ba716d74231ad7175bb6944b1d120baa`，其中 HTML 模板的缓存参数不适用于本模块的 Skia 渲染。
