@@ -1,3 +1,4 @@
+import { skillPages, skillPagePixels } from "./skill-pages.ts";
 import { readAtlasPatchImage } from "./patch-gallery.ts";
 import { createTranslator as createTextTranslator } from "../../packages/i18n/index.ts";
 import messageCatalog from "./i18n/zh-CN.json";
@@ -101,7 +102,7 @@ function themeImage(asset: ThemeAsset): Promise<Image | undefined> {
 }
 
 type Block = { readonly height: number; paint(ctx: Context, top: number): void };
-type Page = { section: string; panels: Block[][]; trailingGap?: false; continuation?: Block[][] };
+type Page = { skillHeadings?: ReadonlySet<Block[]>; section: string; panels: Block[][]; trailingGap?: false; continuation?: Block[][] };
 type RoleSectionStyle = {
   readonly headerHeight: number;
   readonly paintHeader: (ctx: Context, section: string, page: string) => void;
@@ -814,8 +815,14 @@ export async function renderRoleBook(role: RoleDetails, options: RoleRenderOptio
   }
 
   const pages: Page[] = section ? [] : [{ section: $t("role-render.text_fc318671fd"), panels: overview.length ? [overview] : [] }];
+  const skillHeadings = new Set<Block[]>();
+  const skillHeading = (title: string) => {
+    const panel = [heading(title, undefined, true)];
+    skillHeadings.add(panel);
+    return panel;
+  };
   const skills = skillGroups.flatMap(({ title, cards }) => [
-    ...(rail && title === "技能" ? [] : [[heading(title, undefined, true)]]),
+    ...(rail && title === "技能" ? [] : [skillHeading(title)]),
     ...cards.flatMap((card) => {
       const description = section ? card.sectionDescription ?? card.description : card.description;
       const levels = section ? sectionSkillLevels(card, sectionArt?.talents) : card.levels ?? [];
@@ -850,7 +857,7 @@ export async function renderRoleBook(role: RoleDetails, options: RoleRenderOptio
       return [main, ...effects];
     }),
   ]);
-  if (skills.length) pages.push({ section: { gi: $t("role-render.text_8d9c113abc"), hsr: $t("role-render.text_e0008ce9ed"), zzz: $t("role-render.text_4ba431a75f") }[role.game], panels: skills });
+  if (skills.length) pages.push({ section: { gi: $t("role-render.text_8d9c113abc"), hsr: $t("role-render.text_e0008ce9ed"), zzz: $t("role-render.text_4ba431a75f") }[role.game], panels: skills, skillHeadings });
   if (ranks.length) pages.push({ section: { gi: $t("role-render.text_5da80321f0"), hsr: $t("role-render.text_9bd2d5af77"), zzz: $t("role-render.text_e66da4b1b0") }[role.game], panels: ranks.map((rank) => [
     ...(rail ? [railSkillText(`${rank.rank} · ${rank.name}`, rank.description, sectionArt?.ranks?.get(rank.rank) ?? image(rank.artwork))] :
       [heading(`${rank.rank} · ${rank.name}`, image(rank.artwork)), ...(rank.description ? [text(rank.description)] : [])]),
@@ -1268,8 +1275,16 @@ async function renderAtlasPages(pages: Page[], title: string[], gameId: Game | u
   const panelMargin = frame?.margin ?? margin;
   const panelWidth = width - 2 * panelMargin;
   const panelGap = frame?.gap ?? 16;
-  const renderPage = ({ panels, trailingGap }: Page, section: string, page: string, zoom: number, allowHalfScale = false) => {
+  pages = pages.flatMap(page => page.skillHeadings
+    ? skillPages(page.panels, page.skillHeadings, head + footer, panelGap, pageScale)
+      .map(panels => ({ ...page, panels }))
+    : [page]);
+  const renderPage = ({ panels, trailingGap, skillHeadings }: Page, section: string, page: string, zoom: number, allowHalfScale = false) => {
     const { heights, height } = measurePage(head, panels, trailingGap !== false, panelGap);
+    if (skillHeadings && height * zoom > skillPagePixels) {
+      zoom = Math.min(zoom, height * 2 <= skillPagePixels ? 2 : 1);
+      allowHalfScale = false;
+    }
     const paint = (ctx: Context) => {
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = "high";
