@@ -1366,7 +1366,9 @@
     "zzz-challenge-data.text_2a6586afa6": "综合评级条件待核对",
     "zzz-challenge-data.text_b75a03ace7": " 分",
     "zzz-challenge-data.text_d2a0828330": " 次战败",
-    "zzz-challenge-data.text_e741124190": "敌人 ID {id}（待核对）"
+    "zzz-challenge-data.text_e741124190": "敌人 ID {id}（待核对）",
+    "role-data.path_finality": "终末",
+    "catalog.path_finality": "终末"
   },
   "parameters": {
     "abyss-data.text_801d92cb9d": {

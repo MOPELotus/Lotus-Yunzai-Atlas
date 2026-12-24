@@ -379,6 +379,7 @@ const weaponTypes = new Map([
 ]);
 
 const lightConePaths = new Map([
+  ["Finality", $t("catalog.path_finality")],
   ["Warrior", $t("catalog.text_85a5719200")], ["Rogue", $t("catalog.text_89ae343575")], ["Mage", $t("catalog.text_4807b62b3a")],
   ["Warlock", $t("catalog.text_135fd7b0a1")], ["Shaman", $t("catalog.text_b28b5f46a0")], ["Knight", $t("catalog.text_d55d4d5989")],
   ["Priest", $t("catalog.text_18db236249")], ["Memory", $t("catalog.text_7a6335b379")], ["Elation", $t("catalog.text_17f4b35418")],

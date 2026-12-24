@@ -528,3 +528,9 @@ test("星铁 Pro 的重复旧别名优先指向最后登记的加强角色", () 
   expect(findTraditionalEntries(snapshot, "牢狼pro", "gi", "character")).toEqual([]);
   expect(findTraditionalEntries(snapshot, "小鸭鸭", "hsr", "character").map(({ entry }) => entry)).toEqual([base]);
 });
+
+
+test("Finality metadata retains the official path in the role overview", () => {
+  const role = normalizeRoleDetails(entry("hsr"), { detail: { base_type: "Finality", damage_type: "Physical" } }, "五星");
+  expect(role?.overview.facts).toContainEqual({ label: "命途", value: "终末" });
+});

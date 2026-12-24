@@ -45,7 +45,7 @@ const genshinStats = new Set(["atk", "fight_prop_attack_percent", "fight_prop_de
 const lightconeRarities = new Map([
   ["CombatPowerLightconeRarity3", "三星"], ["CombatPowerLightconeRarity4", "四星"], ["CombatPowerLightconeRarity5", "五星"],
 ]);
-const lightconePaths = new Set(["Warrior", "Rogue", "Mage", "Shaman", "Warlock", "Knight", "Priest", "Memory", "Elation"]);
+const lightconePaths = new Set(["Finality", "Warrior", "Rogue", "Mage", "Shaman", "Warlock", "Knight", "Priest", "Memory", "Elation"]);
 const pages = {
   "zzz/character": { game: "zzz", pageId: "character", title: "Character", folder: $t("source-acquisition.text_b95d7209a4"), timeout: 600_000, maxRecords: 256 },
   "zzz/monster": { game: "zzz", pageId: "monster", title: "Monster", folder: $t("source-acquisition.text_76a25acbcb"), timeout: 900_000, maxRecords: 1024 },

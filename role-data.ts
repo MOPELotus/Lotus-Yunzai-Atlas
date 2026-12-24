@@ -102,6 +102,7 @@ function genshinElement(list: RecordValue, detail: RecordValue): GenshinElement 
 }
 
 const starRailPaths: Readonly<Record<string, string>> = {
+  Finality: $t("role-data.path_finality"),
   Warrior: $t("role-data.text_85a5719200"), Rogue: $t("role-data.text_89ae343575"), Mage: $t("role-data.text_4807b62b3a"), Warlock: $t("role-data.text_135fd7b0a1"), Shaman: $t("role-data.text_b28b5f46a0"), Knight: $t("role-data.text_d55d4d5989"), Priest: $t("role-data.text_18db236249"), Memory: $t("role-data.text_7a6335b379"), Elation: $t("role-data.text_17f4b35418"),
 };
 const starRailElements: Readonly<Record<string, string>> = {

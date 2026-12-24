@@ -21,3 +21,5 @@
 ## 图鉴状态的可见范围
 
 参考 [AxiuCN/Atlas-Plugin 的状态权限设计](https://github.com/AxiuCN/Atlas-Plugin/commit/e2bda7853aaf29d01d47abe8cf109e103592b672)（GPL-3.0），用 TypeScript 独立实现。只有宿主明确传入 `isMaster: true` 时，图片和文字回执才包含维护诊断。未复制上游 JavaScript 或 HTML。已核对至 `eb7cc564ba716d74231ad7175bb6944b1d120baa`，其中 HTML 模板的缓存参数不适用于本模块的 Skia 渲染。
+
+参考AxiuCN/Atlas-Plugin efd4d9d7754c06ea661437b8b8d4ed6fea109ce5的Finality命途映射，在现有TypeScript图鉴中补对应映射和测试；原GPL-3.0许可保留，独立实现没有复制上游JS，不声称整个上游已全部吸收。
