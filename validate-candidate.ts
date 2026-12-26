@@ -1,3 +1,4 @@
+import { samePath } from "../../packages/storage/private-path.ts";
 import { createTranslator as createTextTranslator } from "../../packages/i18n/index.ts";
 import messageCatalog from "./i18n/zh-CN.json";
 const $t = createTextTranslator("atlas", messageCatalog.messages);
@@ -46,7 +47,7 @@ function itemPath(value: unknown): value is string {
 
 export async function candidateJson(directory: string, relative: string): Promise<unknown> {
   const path = join(directory, relative);
-  if (await realpath(path) !== path) throw new Error($t("validate-candidate.text_051bd6a1f6"));
+  if (!samePath(await realpath(path), path)) throw new Error($t("validate-candidate.text_051bd6a1f6"));
   const file = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
   try {
     const info = await file.stat();

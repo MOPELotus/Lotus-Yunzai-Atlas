@@ -1,3 +1,4 @@
+import { samePath } from "../../packages/storage/private-path.ts";
 import { createTranslator as createTextTranslator } from "../../packages/i18n/index.ts";
 import messageCatalog from "./i18n/zh-CN.json";
 const $t = createTextTranslator("atlas", messageCatalog.messages);
@@ -12,7 +13,7 @@ export async function candidateFile(root: string, path: string): Promise<string>
   const source = join(root, path);
   const local = relative(root, source);
   if (local === ".." || local.startsWith(`..${sep}`) || isAbsolute(local) ||
-      await realpath(source) !== source || !(await lstat(source)).isFile()) {
+      !samePath(await realpath(source), source) || !(await lstat(source)).isFile()) {
     throw new Error($t("candidate-gallery.text_c5b8f2ebf0"));
   }
   return source;

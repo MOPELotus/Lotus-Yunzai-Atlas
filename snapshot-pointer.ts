@@ -1,3 +1,4 @@
+import { samePath } from "../../packages/storage/private-path.ts";
 import { createTranslator as createTextTranslator } from "../../packages/i18n/index.ts";
 import messageCatalog from "./i18n/zh-CN.json";
 const $t = createTextTranslator("atlas", messageCatalog.messages);
@@ -51,7 +52,7 @@ export async function discoverAtlasDataDirectory(directory: string) {
 
   // Resolve the captured target, not the moving `current` alias.
   const root = join(atlas, atlasSnapshotTarget(version));
-  if (await realpath(root) !== root || !(await lstat(root)).isDirectory()) {
+  if (!samePath(await realpath(root), root) || !(await lstat(root)).isDirectory()) {
     throw new Error($t("snapshot-pointer.text_52b3665313"));
   }
   return { root, version };

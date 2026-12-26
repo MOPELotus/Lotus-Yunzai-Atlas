@@ -1,3 +1,4 @@
+import { samePath } from "../../packages/storage/private-path.ts";
 import { skillPages, skillPagePixels } from "./skill-pages.ts";
 import { readAtlasPatchImage } from "./patch-gallery.ts";
 import { createTranslator as createTextTranslator } from "../../packages/i18n/index.ts";
@@ -426,11 +427,11 @@ async function characterGalleryPortrait(game: Game, name: string | readonly stri
     if (!resolved) continue;
     for (const path of paths) {
       const base = join(resolved, path);
-      if (await realpath(base).catch(() => undefined) !== base) continue;
+      if (!samePath(await realpath(base).catch(() => undefined), base)) continue;
       const candidates: string[] = [];
       for (const name of names) {
         const folder = join(base, name);
-        const children = await realpath(folder).catch(() => undefined) === folder
+        const children = samePath(await realpath(folder).catch(() => undefined), folder)
           ? await readdir(folder, { withFileTypes: true }).catch(() => []) : [];
         candidates.push(...characterGalleryExtensions.map(extension => join(base, name + extension)),
           ...children.filter(child => child.isFile() && /\.(?:webp|png|jpe?g)$/iu.test(child.name))
@@ -458,7 +459,7 @@ async function indexedGenshinPortrait(id: string, maxBytes: number, digest?: str
     try {
       const root = await realpath(theme);
       const directory = join(root, "portraits");
-      if (await realpath(directory) !== directory) continue;
+      if (!samePath(await realpath(directory), directory)) continue;
       const index = await localAsset(join(directory, "index.json"), 1_048_576);
       if (!index || object(JSON.parse(index.toString("utf8")))[key] !== filename) continue;
       const bytes = await localAsset(join(directory, filename), maxBytes);
@@ -507,7 +508,7 @@ async function miaoSectionArtwork(role: RoleDetails, qFace: boolean, memosprite:
     if (!root) continue;
     const base = join(root, meta, "character");
     const directory = join(base, name);
-    if (await realpath(directory).catch(() => undefined) !== directory) continue;
+    if (!samePath(await realpath(directory).catch(() => undefined), directory)) continue;
     const metadata = await localAsset(join(directory, "data.json"), 1_048_576).catch(() => undefined);
     if (!metadata) continue;
     let record;
@@ -518,7 +519,7 @@ async function miaoSectionArtwork(role: RoleDetails, qFace: boolean, memosprite:
       continue;
     }
     const read = async (folder: string, filename: string) => {
-      if (await realpath(folder).catch(() => undefined) !== folder) return;
+      if (!samePath(await realpath(folder).catch(() => undefined), folder)) return;
       return (await artworkAsset(await localAsset(join(folder, filename), maxImageBytes).catch(() => undefined)))?.image;
     };
     const talents = game === "hsr" ? object(record.talent) : undefined;
@@ -616,7 +617,7 @@ async function starRailPartImages(parts: readonly SetPart[]) {
     try {
       const root = await realpath(theme);
       const directory = join(root, "relic-parts");
-      if (await realpath(directory) !== directory) continue;
+      if (!samePath(await realpath(directory), directory)) continue;
       const index = await localAsset(join(directory, "index.json"), 1_048_576);
       if (!index) continue;
       const references = object(JSON.parse(index.toString("utf8")));

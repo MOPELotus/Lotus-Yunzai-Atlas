@@ -1,3 +1,4 @@
+import { samePath } from "../../packages/storage/private-path.ts";
 import { createTranslator as createTextTranslator } from "../../packages/i18n/index.ts";
 import messageCatalog from "./i18n/zh-CN.json";
 const $t = createTextTranslator("atlas", messageCatalog.messages);
@@ -199,7 +200,7 @@ async function prunePublished(root: string, current: number): Promise<string[]> 
   for (const version of versions.slice(1)) {
     const path = join(directory, String(version));
     const info = await lstat(path);
-    if (!info.isDirectory() || info.isSymbolicLink() || await realpath(path) !== path) continue;
+    if (!info.isDirectory() || info.isSymbolicLink() || !samePath(await realpath(path), path)) continue;
     try {
       const data = await lstat(join(path, "data"));
       if (!data.isDirectory() || data.isSymbolicLink() || !(await lstat(join(path, "data/map.json"))).isFile()) continue;
@@ -281,7 +282,7 @@ export async function publishPreparedAtlasCandidate(root: string, expected: Vers
       await mkdir(target, { mode: 0o700 }).catch((error) => {
         if (errorCode(error) !== "EEXIST") throw error;
       });
-      if (await realpath(target) !== target || !(await lstat(target)).isDirectory()) {
+      if (!samePath(await realpath(target), target) || !(await lstat(target)).isDirectory()) {
         throw new Error($t("publish-candidate.text_1c1a348d03"));
       }
     }
@@ -289,7 +290,7 @@ export async function publishPreparedAtlasCandidate(root: string, expected: Vers
     await mkdir(snapshots, { mode: 0o700 }).catch((error) => {
       if (errorCode(error) !== "EEXIST") throw error;
     });
-    if (await realpath(snapshots) !== snapshots || !(await lstat(snapshots)).isDirectory()) {
+    if (!samePath(await realpath(snapshots), snapshots) || !(await lstat(snapshots)).isDirectory()) {
       throw new Error($t("publish-candidate.text_f675720333"));
     }
     if ((await stat(prepared)).dev !== (await stat(snapshots)).dev) {

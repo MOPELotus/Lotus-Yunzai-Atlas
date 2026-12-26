@@ -1,3 +1,4 @@
+import { samePath } from "../../packages/storage/private-path.ts";
 import { createTranslator as createTextTranslator } from "../../packages/i18n/index.ts";
 import messageCatalog from "./i18n/zh-CN.json";
 const $t = createTextTranslator("atlas", messageCatalog.messages);
@@ -95,7 +96,7 @@ async function acquireWorkspace(path: string, target: string) {
   if (!existing) await mkdir(workspace, { mode: 0o700 }).catch((error: NodeJS.ErrnoException) => {
     if (error.code !== "EEXIST") throw error;
   });
-  if (await realpath(workspace) !== workspace) throw new Error($t("download-legacy-atlas.text_c4b8b7fec9"));
+  if (!samePath(await realpath(workspace), workspace)) throw new Error($t("download-legacy-atlas.text_c4b8b7fec9"));
   return workspace;
 }
 
@@ -248,7 +249,7 @@ async function downloadAtlasExport<T>(path: string, target: string, selected: ()
 
     const cache = join(workspace, "native-cache");
     await mkdir(cache, { recursive: true, mode: 0o700 });
-    if (!(await entry(cache))?.isDirectory() || await realpath(cache) !== cache) {
+    if (!(await entry(cache))?.isDirectory() || !samePath(await realpath(cache), cache)) {
       throw new Error($t("download-legacy-atlas.text_b7fd9bfe7e"));
     }
     for (const item of await readdir(workspace, { withFileTypes: true })) {

@@ -1,3 +1,4 @@
+import { samePath } from "../../packages/storage/private-path.ts";
 import { createTranslator as createTextTranslator } from "../../packages/i18n/index.ts";
 import messageCatalog from "./i18n/zh-CN.json";
 const $t = createTextTranslator("atlas", messageCatalog.messages);
@@ -37,7 +38,7 @@ export async function findLegacyAtlasExport(atlasRoot: string, includeUnindexed 
     if (index && !index.isFile()) throw new Error($t("legacy-atlas-directory.text_1055dc7a7a"));
     const directory = await realpath(exportRoot);
     const data = join(directory, "data");
-    if (await realpath(data) !== data) throw new Error($t("legacy-atlas-directory.text_249fbc657f"));
+    if (!samePath(await realpath(data), data)) throw new Error($t("legacy-atlas-directory.text_249fbc657f"));
     sources.add(directory);
   }
   if (sources.size > 1) throw new LegacyAtlasSourceConflict();
@@ -61,7 +62,7 @@ export async function atlasRootIsEmpty(root: string): Promise<boolean> {
   for (let candidate = directory; ; candidate = dirname(candidate)) {
     const info = await lstatIfPresent(candidate);
     if (!info) continue;
-    if (!info.isDirectory() || await realpath(candidate) !== candidate) return false;
+    if (!info.isDirectory() || !samePath(await realpath(candidate), candidate)) return false;
     break;
   }
   if (await findLegacyAtlasExport(directory, true)) return false;

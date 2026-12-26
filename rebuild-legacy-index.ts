@@ -1,3 +1,4 @@
+import { samePath } from "../../packages/storage/private-path.ts";
 import { createTranslator as createTextTranslator } from "../../packages/i18n/index.ts";
 import messageCatalog from "./i18n/zh-CN.json";
 const $t = createTextTranslator("atlas", messageCatalog.messages);
@@ -56,7 +57,7 @@ export async function rebuildLegacyAtlasIndex(root: string, requestedLocale = de
 
   async function visit(relative: string, parts: readonly string[]) {
     const directory = join(root, relative);
-    if (parts.length > 7 || await realpath(directory) !== directory) throw invalid();
+    if (parts.length > 7 || !samePath(await realpath(directory), directory)) throw invalid();
     const contents = await readdir(directory, { withFileTypes: true });
     contents.sort((left, right) => left.name < right.name ? -1 : left.name > right.name ? 1 : 0);
     for (const file of contents) {

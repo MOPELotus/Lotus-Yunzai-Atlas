@@ -1,3 +1,4 @@
+import { samePath } from "../../packages/storage/private-path.ts";
 import { createTranslator as createTextTranslator } from "../../packages/i18n/index.ts";
 import messageCatalog from "./i18n/zh-CN.json";
 const $t = createTextTranslator("atlas", messageCatalog.messages);
@@ -60,7 +61,7 @@ async function digestCache(root: string, url: string, make: () => Promise<Buffer
   const base = join(root, key.slice(0, 2), key);
   const parent = dirname(base);
   await mkdir(parent, { recursive: true });
-  if (await realpath(parent) !== parent) throw new Error($t("native-atlas-export.text_ffef18dfb7"));
+  if (!samePath(await realpath(parent), parent)) throw new Error($t("native-atlas-export.text_ffef18dfb7"));
   const expected = (await readFileIfExists(base + ".sha256"))?.toString("utf8");
   if (expected) {
     const bytes = await readFileIfExists(base);

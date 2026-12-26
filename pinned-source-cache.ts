@@ -1,3 +1,4 @@
+import { samePath } from "../../packages/storage/private-path.ts";
 import { createTranslator as createTextTranslator } from "../../packages/i18n/index.ts";
 import messageCatalog from "./i18n/zh-CN.json";
 const $t = createTextTranslator("atlas", messageCatalog.messages);
@@ -24,7 +25,7 @@ export async function openAtlasCheckpointDirectory(path: string, acceptedName: R
   await mkdir(directory, { mode: 0o700 }).catch((error) => {
     if (code(error) !== "EEXIST") throw error;
   });
-  if (!(await lstat(directory)).isDirectory() || await realpath(directory) !== directory) {
+  if (!(await lstat(directory)).isDirectory() || !samePath(await realpath(directory), directory)) {
     throw new Error($t("pinned-source-cache.text_8c333f683d"));
   }
   if ((await readdir(directory)).some((name) => !acceptedName.test(name) && !partialName.test(name))) {
@@ -77,11 +78,13 @@ export async function openAtlasCheckpointDirectory(path: string, acceptedName: R
         }
         signal?.throwIfAborted();
         await rename(temporary, file);
-        const parent = await open(directory, constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW);
-        try {
-          await parent.sync();
-        } finally {
-          await parent.close();
+        if (process.platform !== "win32") {
+          const parent = await open(directory, constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW);
+          try {
+            await parent.sync();
+          } finally {
+            await parent.close();
+          }
         }
       } finally {
         await unlink(temporary).catch((error) => {

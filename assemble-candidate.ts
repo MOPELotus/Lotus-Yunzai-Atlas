@@ -1,3 +1,4 @@
+import { samePath } from "../../packages/storage/private-path.ts";
 import { createTranslator as createTextTranslator } from "../../packages/i18n/index.ts";
 import messageCatalog from "./i18n/zh-CN.json";
 const $t = createTextTranslator("atlas", messageCatalog.messages);
@@ -40,7 +41,7 @@ function selectPage(source: Root, page: Page): SelectedPage {
 
 async function readRoot(directory: string, required: readonly AtlasCandidatePage[], signal?: AbortSignal): Promise<Root> {
   const data = join(directory, "data");
-  if (await realpath(data) !== data) throw new Error($t("assemble-candidate.text_f0c7918b6e"));
+  if (!samePath(await realpath(data), data)) throw new Error($t("assemble-candidate.text_f0c7918b6e"));
   const validation = await validateAtlasCandidate(data, required, signal);
   if (!validation.ok) throw new Error($t("assemble-candidate.text_83319cc095", { "value1": validation.issues[0] ?? "" }));
   const map = object(JSON.parse(await readFile(join(data, "map.json"), "utf8")));

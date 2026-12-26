@@ -1,3 +1,4 @@
+import { samePath } from "../../packages/storage/private-path.ts";
 import { createTranslator as createTextTranslator } from "../../packages/i18n/index.ts";
 import messageCatalog from "./i18n/zh-CN.json";
 const $t = createTextTranslator("atlas", messageCatalog.messages);
@@ -44,7 +45,7 @@ function materialSource(game: Game, id: string, value: unknown) {
 async function writeAtomic(file: string, data: string | Buffer, signal?: AbortSignal) {
   const parent = dirname(file);
   await mkdir(parent, { recursive: true });
-  if (await realpath(parent) !== parent) throw new Error($t("role-material-source.text_8fb2bc7a56"));
+  if (!samePath(await realpath(parent), parent)) throw new Error($t("role-material-source.text_8fb2bc7a56"));
   const stage = await mkdtemp(join(parent, ".atlas-material-"));
   try {
     const temporary = join(stage, "data");
