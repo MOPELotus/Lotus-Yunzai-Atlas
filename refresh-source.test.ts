@@ -408,6 +408,24 @@ test("光锥刷新跳过同版本，只更新星铁光锥并保留其他游戏�
   expect(await readdir(workspace)).toEqual(["atlas"]);
 }));
 
+test("星铁同核心版本的新构建可以发布且再次检查不重复读取", () => fixture(async (workspace, root) => {
+  await seedLightcones(workspace, root);
+  const version = `${coneOriginal}+17772778`;
+  let requests = 0;
+  const collect = lightconeSource(version);
+  const request = async (url: string) => { requests++; return collect(url); };
+  const manifest = async () => ({ hsr: { latest: version, available: [coneOriginal, version] } });
+  expect(await refreshAtlasSource(root, { pageId: "lightcone", manifest, request }))
+    .toMatchObject({ status: "published", version: 2 });
+  expect(requests).toBe(4);
+  expect(await refreshAtlasSource(root, { pageId: "lightcone", manifest, request })).toEqual({ status: "current", version });
+  expect(requests).toBe(4);
+  expect(await refreshAtlasSource(root, { pageId: "lightcone", manifest: coneManifest(coneOriginal), request }))
+    .toEqual({ status: "review", reason: "unproven-upgrade" });
+  expect(requests).toBe(4);
+  expect(await readAtlasSnapshotVersion(root)).toBe(2);
+}));
+
 test("光锥详情、原图或命途图缺失时保留旧发布指针", () => fixture(async (workspace, root) => {
   await seedLightcones(workspace, root);
   const collect = lightconeSource(coneUpgrade);

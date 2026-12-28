@@ -39,7 +39,7 @@ function selectedExporterPages(versions: AtlasExportVersions, scope?: readonly A
   }
   return profiles.map(({ game, pageId, indexShape }) => {
     const version = versions[game];
-    if (typeof version !== "string" || !atlasVersion.test(version) || (game !== "zzz" && version.includes("+"))) {
+    if (typeof version !== "string" || !atlasVersion.test(version) || (game === "gi" && version.includes("+"))) {
       throw new Error($t("download-legacy-atlas.text_3df9d389f2", { "game": game }));
     }
     return { game, pageId, version, locale, indexShape, indexUrl: nativeAtlasPageOrigin({ game, pageId, version, locale }).sourceUrl };

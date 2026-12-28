@@ -276,6 +276,36 @@ test("光锥来源保留完整等级、叠影、原图和共享命途图标", ()
   }
 }));
 
+test("星铁光锥构建版本贯穿索引、详情和候选校验", () => fixture(async (root) => {
+  const build = "4.8.51+17772778";
+  const calls: string[] = [];
+  const candidate = join(root, "candidate");
+  const scope = [{ ...lightconeScope[0], version: build }];
+  const result = await acquireAtlasSource(candidate, scope, undefined, async (url) => {
+    calls.push(url);
+    return lightconeSource(url.replace(`/hsr/${build}/`, `/hsr/${lightconeVersion}/`));
+  });
+  expect(result.pages).toEqual(scope);
+  expect(calls).toContain(`https://static.nanoka.cc/hsr/${build}/lightcone.json`);
+  expect(calls).toContain(`https://static.nanoka.cc/hsr/${build}/zh/lightcone/20000.json`);
+  const map = await Bun.file(join(candidate, "data", "map.json")).json();
+  expect(map.games.hsr.locales.zh.pages.lightcone.version).toBe(build);
+}));
+
+test("星铁构建版本成就读取同版本本地化索引", () => fixture(async (root) => {
+  const version = "4.8.51+17772778";
+  const requests: string[] = [];
+  const candidate = join(root, "candidate");
+  const result = await acquireAtlasSource(candidate, [{ game: "hsr", pageId: "achievement/achievement", version }],
+    undefined, async (url) => {
+      requests.push(url);
+      return Response.json({ "1": { id: 1, name: "成就分组", list: [{ id: 82001, name: "成就样例", desc: "达成条件" }] } });
+    });
+  expect(result.pages[0]?.version).toBe(version);
+  expect(requests).toEqual([`https://static.nanoka.cc/hsr/${version}/zh/achievement/achievement.json`]);
+  expect((await createAtlasRuntimeCatalog(candidate).read()).pages[0]?.achievementCategories?.[0]?.entries[0]?.id).toBe("82001");
+}));
+
 test("光锥缺少详情、等级、叠影或任一真实图片时拒绝候选", () => fixture(async (root) => {
   const candidate = join(root, "candidate");
   const first = cones[0];

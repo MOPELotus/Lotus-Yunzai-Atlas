@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { inspectExporterPages, readSelectedExporterIndexes } from "./download-legacy-atlas.ts";
 import { legacyAtlasSourcePages } from "./legacy-source-profile.ts";
 import { atlasSourceOrigin } from "./source-transport.ts";
+import { readNativeAtlasRecord } from "./native-record-export.ts";
 
 const selected = { gi: "7.2", hsr: "4.7", zzz: "3.3" };
 const row = { zh: "旧条目", icon: "icon" };
@@ -59,6 +60,21 @@ test("可只准备点名的原站分类，并拒绝无效或重复范围", async
   await expect(readSelectedExporterIndexes({ gi: "7.2" }, undefined, request, scope)).rejects.toThrow("hsr");
   await expect(readSelectedExporterIndexes(partial, undefined, request)).rejects.toThrow("zzz");
   expect(requests).toHaveLength(2);
+});
+
+test("星铁构建版本可准备角色与成就索引并读取同构建角色详情", async () => {
+  const version = "4.8.51+17772778";
+  const requests: string[] = [];
+  const request = async (url: string) => {
+    requests.push(new URL(url).pathname);
+    return Response.json(url.endsWith("/1001.json") ? { name: "样例角色" } : { "1001": { zh: "样例角色" } });
+  };
+  const scope = [{ game: "hsr", pageId: "character" }, { game: "hsr", pageId: "achievement/achievement" }] as const;
+  const indexes = await readSelectedExporterIndexes({ hsr: version }, undefined, request, scope);
+  expect(indexes.map(({ version: selected }) => selected)).toEqual([version, version]);
+  await readNativeAtlasRecord({ ...scope[0], version }, "1001", { zh: "样例角色" }, async () => undefined, undefined, request);
+  expect(requests).toEqual([`/hsr/${version}/character.json`, `/hsr/${version}/zh/achievement/achievement.json`,
+    `/hsr/${version}/zh/character/1001.json`]);
 });
 
 test("同版相同数量但内容或条目身份改变时不能复用，完全一致时保留现有条目", async () => {

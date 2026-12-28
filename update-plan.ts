@@ -48,13 +48,13 @@ function version(value: unknown): value is string {
 export function atlasManifestVersion(manifest: unknown, game: Game, channel: AtlasVersionChannel): string | undefined {
   const listing = object(object(manifest)[game]);
   const selected = listing[channel];
-  if (version(selected) && (!selected.includes("+") || game === "zzz" && channel === "latest") &&
+  if (version(selected) && (!selected.includes("+") || game !== "gi" && channel === "latest") &&
     Array.isArray(listing.available) && listing.available.includes(selected)) return selected;
 }
 
 export function isNewerAtlasVersion(target: string, local: string, game: Game): boolean {
-  if (!version(target) || (game !== "zzz" && target.includes("+"))) return false;
-  if (!version(local) || (game !== "zzz" && local.includes("+"))) return false;
+  if (!version(target) || (game === "gi" && target.includes("+"))) return false;
+  if (!version(local) || (game === "gi" && local.includes("+"))) return false;
   const [targetCore = "", targetBuild] = target.split("+");
   const [localCore = "", localBuild] = local.split("+");
   const targetParts = targetCore.split(".").map(Number);
@@ -63,7 +63,8 @@ export function isNewerAtlasVersion(target: string, local: string, game: Game): 
     const difference = (targetParts[index] ?? 0) - (localParts[index] ?? 0);
     if (difference) return difference > 0;
   }
-  return game === "zzz" && targetBuild !== undefined && localBuild !== undefined && Number(targetBuild) > Number(localBuild);
+  return targetBuild !== undefined && (localBuild !== undefined || game === "hsr") &&
+    Number(targetBuild) > Number(localBuild ?? 0);
 }
 
 function planVersionedPage(page: AtlasPlanPage & { readonly localVersion?: string },

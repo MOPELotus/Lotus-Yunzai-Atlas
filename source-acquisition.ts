@@ -496,7 +496,7 @@ export async function acquireAtlasSource(destination: string, requirements: read
   const category = `${scope?.game}/${scope?.pageId}`;
   const publishedChallenge = category === "zzz/boss" || category === "zzz/shiyu";
   if (requirements.length !== 1 || !scope || !sourcePage(category) || typeof scope.version !== "string" ||
-      !versions.test(scope.version) || (category !== "zzz/bangboo" && scope.version.includes("+"))) {
+      !versions.test(scope.version) || (scope.game !== "hsr" && category !== "zzz/bangboo" && scope.version.includes("+"))) {
     throw new Error($t("source-acquisition.text_4efbc4769a"));
   }
   const { version, locale = defaultAtlasLocale } = scope;

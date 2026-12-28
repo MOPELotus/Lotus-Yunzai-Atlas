@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { planAtlasUpdate, type AtlasPlanPage } from "./update-plan.ts";
+import { atlasManifestVersion, isNewerAtlasVersion, planAtlasUpdate, type AtlasPlanPage } from "./update-plan.ts";
 import type { AtlasCandidateValidation } from "./validate-candidate.ts";
 
 const gi = { game: "gi", pageId: "character" } as const;
@@ -52,4 +52,37 @@ test("无效本地快照和未知分类不会被当作空目录初始化", () =>
   expect(plan.candidateRequirements).toEqual([]);
   expect(plan.entries.map((item) => item.action)).toEqual(["review", "audit-rotation", "review"]);
   expect(() => planAtlasUpdate(source, undefined, [{ ...gi, pageId: "unknown" }])).toThrow("未识别");
+});
+
+test("星铁最新版构建号沿完整版本升级，正式版分类仍使用正式通道", () => {
+  const version = "4.8.51+17772778";
+  const manifest = { hsr: { live: "4.8", latest: version, available: ["4.8", "4.8.51", version] } };
+  const character = { game: "hsr", pageId: "character" } as const;
+  const relic = { game: "hsr", pageId: "relicset" } as const;
+  expect(atlasManifestVersion(manifest, "hsr", "latest")).toBe(version);
+  expect(atlasManifestVersion(manifest, "hsr", "live")).toBe("4.8");
+  expect(planAtlasUpdate(manifest, local({ ...character, version: "4.8.51" }, { ...relic, version: "4.8" }), [character, relic]).entries)
+    .toEqual([
+      { ...character, kind: "versioned", action: "fetch", localVersion: "4.8.51", targetVersion: version },
+      { ...relic, kind: "versioned", action: "current", localVersion: "4.8", targetVersion: "4.8" },
+    ]);
+  expect(planAtlasUpdate(manifest, local({ ...character, version }), [character]).entries[0]?.action).toBe("current");
+  expect(atlasManifestVersion({ hsr: { ...manifest.hsr, live: version } }, "hsr", "live")).toBeUndefined();
+  expect(atlasManifestVersion({ hsr: { ...manifest.hsr, available: ["4.8"] } }, "hsr", "latest")).toBeUndefined();
+});
+
+test("星铁构建号按数字比较并拒绝降级或重复升级", () => {
+  for (const [target, current, expected] of [
+    ["4.8.51+17772778", "4.8.51", true],
+    ["4.8.51+10", "4.8.51+9", true],
+    ["4.8.51+9", "4.8.51+10", false],
+    ["4.8.51", "4.8.51+17772778", false],
+    ["4.8.51+17772778", "4.8.51+17772778", false],
+    ["4.8.50+999999999999999", "4.8.51", false],
+    ["4.8.52", "4.8.51+17772778", true],
+    ["4.8.51+01", "4.8.51", false],
+  ] as const) expect(isNewerAtlasVersion(target, current, "hsr")).toBe(expected);
+  expect(isNewerAtlasVersion("3.5.3+10", "3.5.3+9", "zzz")).toBeTrue();
+  expect(isNewerAtlasVersion("3.5.3+10", "3.5.3", "zzz")).toBeFalse();
+  expect(isNewerAtlasVersion("7.3.52+1", "7.3.52", "gi")).toBeFalse();
 });

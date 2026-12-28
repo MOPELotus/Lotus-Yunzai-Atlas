@@ -42,7 +42,7 @@ const hues = { orange: 5, gold: 5, purple: 4, blue: 3, green: 2, gray: 1, grey: 
 
 export function nativeAtlasPageOrigin({ game, pageId, version, locale = defaultAtlasLocale }: NativeAtlasPage) {
   const profile = legacyAtlasSourcePages.find(row => row.game === game && row.pageId === pageId);
-  if (!profile || !pathVersion.test(version) || (game !== "zzz" && version.includes("+"))) throw new Error($t("native-record-export.text_2d99d85003"));
+  if (!profile || !pathVersion.test(version) || (game === "gi" && version.includes("+"))) throw new Error($t("native-record-export.text_2d99d85003"));
   const sourceLocale = pageId === "achievement/achievement" ? locale : null;
   const path = `${version}/${sourceLocale ? sourceLocale + "/" : ""}${pageId}.json`;
   const localeMode = sourceLocale ? "path" : "embedded";
