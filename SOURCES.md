@@ -5,7 +5,7 @@
 ## 主要参考来源
 
 - **图鉴数据与导出**：参考 [Nanoka 原站](https://nanoka.cc/)及 [nanoka-atlas-backend](https://github.com/MOPELotus/nanoka-atlas-backend/tree/0496f9cf725d815b89f118b30f681cae82ad2f4e)（固定基线 `0496f9c`），用于原神、星铁与绝区零本地快照及正式版索引核对，详见 [README.md](README.md) 与[旧版目录说明](docs/legacy-source-layout.md)。
-- 补充公开源 https://static.nanoka.cc/manifest.json；当前星铁 latest 为 4.8.51+17772778、原神 latest 为 7.3.52，live 仍为 4.8 与 7.3；现有 4 个版本消费者已适配星铁数字 build 比较，阻止版本倒退与同版本循环，保留既有来源范围。
+- 星铁数据源通过公开 manifest（https://static.nanoka.cc/manifest.json）按 latest 动态选择并由 live 独立解析，避免长期硬编码当前 latest 版号；2026-12-29 早轮验证的 4.8.51+17772778（含数字 build 识别比较修复）与本轮实测 4.8.52（3 索引与原 cached 逐字一致，已验证 2 角色、3 光锥与 2108 成就读取）仅作为历史兼容案例记录。本次仅修正来源文案，无新数据打包或功能新增。
 - **主题与样式**：Miao 主题相关素材与来源说明见 [assets/miao-theme/SOURCES.md](assets/miao-theme/SOURCES.md)。
 - **内置素材**：公共内置资源由主仓统一管理，见 [主仓内置资源清单](https://github.com/MOPELotus/Lotus-Yunzai/tree/main/resources/builtin)。
 
